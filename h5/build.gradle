@@ -1,0 +1,73 @@
+plugins {
+    id 'application'
+}
+
+application {
+    mainClass = 'h5.LocalServer'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// An indexed palette can lose its partial alpha when imported into an editor.
+// A fully opaque grid hides the map on alternating cells.
+def gridPath = 'environment/visual_grid.png'
+def originalGrid = project(':core').file("src/main/assets/${gridPath}")
+def displayGrid = file("src/main/resources/hd/${gridPath}")
+tasks.register('checkGridAlpha') {
+    inputs.files(originalGrid, displayGrid)
+    doLast {
+        def original = javax.imageio.ImageIO.read(originalGrid)
+        def display = javax.imageio.ImageIO.read(displayGrid)
+        if (display.width != original.width * 2 || display.height != original.height * 2) {
+            throw new GradleException('Expected a 2x visual grid')
+        }
+        for (int y = 0; y < display.height; y++) {
+            for (int x = 0; x < display.width; x++) {
+                if ((display.getRGB(x, y) >>> 24) != (original.getRGB(x >> 1, y >> 1) >>> 24)) {
+                    throw new GradleException("Visual grid opacity changed at (${x}, ${y})")
+                }
+            }
+        }
+    }
+}
+
+processResources {
+    dependsOn 'checkGridAlpha'
+    from project(':core').file('src/main/assets')
+    from(rootProject.file('desktop/src/main/assets')) { include 'fonts/**', 'icons/icon_64.png' }
+    inputs.property 'versionName', appVersionName
+    inputs.property 'versionCode', appVersionCode
+    filesMatching('version.properties') {
+        expand(name: appVersionName, code: appVersionCode)
+    }
+}
+
+tasks.register('checkTerrainLighting', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'h5.TerrainLightingCheck'
+}
+check.dependsOn 'checkTerrainLighting'
+
+tasks.register('checkDungeonArt', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'h5.DungeonArtCheck'
+}
+check.dependsOn 'checkDungeonArt'
+
+dependencies {
+    implementation project(':core')
+    implementation project(':services')
+    implementation "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+    runtimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+    runtimeOnly "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
+}
