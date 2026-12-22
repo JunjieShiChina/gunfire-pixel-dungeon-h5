@@ -1,0 +1,74 @@
+plugins {
+	id 'java-library'
+}
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+java.sourceCompatibility = java.targetCompatibility = JavaVersion.VERSION_17
+sourceSets.main.java.srcDir 'debug'
+def versionDir = layout.buildDirectory.dir('generated/version')
+def generateWebVersion = tasks.register('generateWebVersion') {
+	inputs.property('versionName', appVersionName)
+	inputs.property('versionCode', appVersionCode)
+	outputs.dir(versionDir)
+	doLast {
+		def dest = versionDir.get().file('WebVersion.java').asFile
+		dest.parentFile.mkdirs()
+		dest.text = """package com.shatteredpixel.shatteredpixeldungeon.web;
+final class WebVersion {
+    static final String NAME = "$appVersionName";
+    static final int CODE = $appVersionCode;
+}
+"""
+	}
+}
+sourceSets.main.java.srcDir generateWebVersion
+def teavmBackendVersion = '1.5.5'
+dependencies {
+	implementation project(':core')
+	implementation project(':services')
+	// Match the browser FreeType ABI without upgrading the native modules.
+	implementation "com.badlogicgames.gdx:gdx:1.14.0"
+	implementation "com.badlogicgames.gdx:gdx-freetype:1.14.0"
+	implementation "com.badlogicgames.gdx-controllers:gdx-controllers-core:$gdxControllersVersion"
+	implementation "com.github.xpenatan.gdx-teavm:backend-web:$teavmBackendVersion"
+	implementation "com.github.xpenatan.gdx-teavm:gdx-freetype-teavm:$teavmBackendVersion"
+	implementation "com.github.xpenatan.gdx-teavm:gdx-controllers-teavm:$teavmBackendVersion"
+	// SPD-classes keeps org.json as an implementation dependency; the web
+	// target needs it explicitly because TeaVM compiles the whole reachable app.
+	implementation "org.json:json:20170516"
+}
+tasks.register('webBuild', JavaExec) {
+	group = 'web'
+	description = 'Builds the TeaVM browser version into web/build/dist/webapp.'
+	dependsOn classes
+	// build-host shadow of TeaVM 0.14.0 ClassGenerator that guards the
+	// getEnumConstants null-class NPE; must come before teavm-classlib.
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.shatteredpixel.shatteredpixeldungeon.web.BuildWeb'
+	workingDir = rootDir
+	jvmArgs '-Xmx10g'
+	args 'build'
+}
+
+tasks.register('printWebClasspath') {
+	doLast {
+		println sourceSets.main.runtimeClasspath.asPath
+	}
+}
+tasks.register('webRun', JavaExec) {
+	group = 'web'
+	description = 'Builds and serves the TeaVM browser version on http://localhost:8080/.'
+	dependsOn classes
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.shatteredpixel.shatteredpixeldungeon.web.BuildWeb'
+	workingDir = rootDir
+	jvmArgs '-Xmx10g'
+	args 'run'
+}
+
+def stageWebAssets = tasks.register('stageWebAssets', Sync) {
+    from rootProject.file('core/src/main/assets')
+    from(rootProject.file('desktop/src/main/assets')) { include 'fonts/**' }
+    from(rootProject.file('h5/src/main/resources/hd')) { into 'hd' }
+    into layout.buildDirectory.dir('assets')
+}
+[webBuild, webRun]*.dependsOn(stageWebAssets)

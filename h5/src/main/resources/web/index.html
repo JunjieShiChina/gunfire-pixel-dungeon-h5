@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>枪火像素地牢</title>
+<link rel="icon" href="/favicon.png">
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#09080c; color:#ffe7ad; display:grid; place-items:center;
+       height:100dvh; overflow:hidden; font:16px system-ui,sans-serif }
+canvas { image-rendering:pixelated; touch-action:none; user-select:none; outline:none }
+section { position:absolute; text-align:center; max-width:80vw; line-height:1.7; text-shadow:0 2px #231913;
+          padding:24px; background:#09080cf0 }
+img { image-rendering:pixelated; width:64px }
+button { font:inherit; padding:8px 24px; color:inherit; background:#443626; border:2px solid #af8d59; cursor:pointer }
+</style>
+</head>
+<body>
+<canvas tabindex="0" aria-label="枪火像素地牢游戏画面"></canvas>
+<section role="status">
+    <img alt="" src="/favicon.png">
+    <p>正在进入地牢…</p>
+    <button hidden>重新进入</button>
+</section>
+<script type="module" src="/client.js"></script>
+</body>
+</html>

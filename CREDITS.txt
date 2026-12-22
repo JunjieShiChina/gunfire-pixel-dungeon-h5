@@ -1,0 +1,35 @@
+枪火像素地牢 · 非官方 H5 移植版
+由俊杰独立开发进行 H5 移植与维护。本版本不代表原项目团队。
+
+原作与衍生项目
+ReARranged Pixel Dungeon / ARranged Pixel Dungeon — Cocoa (Hoto-Mocha)
+https://github.com/Hoto-Mocha/Re-ARranged-Pixel-Dungeon
+Shattered Pixel Dungeon — Evan Debenham (00-Evan)
+https://github.com/00-Evan/shattered-pixel-dungeon
+Pixel Dungeon — Oleg Dolya (Watabou)
+https://github.com/watabou/pixel-dungeon
+Copyright (C) 2012–2015 Oleg Dolya
+Copyright (C) 2014–2025 Evan Debenham
+其他作品权利归各自的权利人。各文件保留其原有许可及更高版本选项。
+
+美术、声音与技术
+英雄插画 — oo(211.195)
+插画与设计 — Aleksandar Komitov
+音效 — Celesti
+音乐 — Kristjan Haaristo、Cube Code
+Pixel Dungeon GDX — Edu García
+Shattered GDX 协助 — Kevin MacMartin
+简体中文 — Bindweed、Eygy6556、fadedwater、nupnuts、wangsenxing
+翻译与校对 — 感谢两个项目的 Transifex 社区及各语言贡献者。上游名单见源码 upstream/Languages.java.txt。
+浏览器适配参考魔绫地牢 Web 模块。使用 libGDX、TeaVM、gdx-teavm、FreeType、Howler.js 等组件。
+
+Freesound 音效 · Creative Commons Attribution
+SFX ATTACK SWORD 001.wav — JoelAudio
+Pack: Slingshots and Longbows — saturdaysoundguy
+Cracking/Crunching, A.wav — InspectorJ
+Extracting a sword.mp3 — Taira Komori
+Pack: Uni Sound Library — timmy h123
+音效来源 https://freesound.org/ 。原作所列的 CC BY、CC0 样本和贡献者链接见 upstream/AboutScene.java.txt。第三方资源按各自许可使用。
+
+本移植版基于上游 84f341dac，修改了 WebGL 与 TeaVM 运行环境、触控交互、本地存档、美术与光影。游戏程序按 GNU GPL 第 3 版发布，允许按许可使用、修改和再分发。在法律允许的范围内不提供任何担保。许可全文见 LICENSE.txt。
+

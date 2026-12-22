@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>枪火像素地牢</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="app-icon.png">
+  <link rel="apple-touch-icon" href="app-icon.png">
+  <style>
+    html, body { height: 100%; margin: 0; overflow: hidden; background: #090912; color: #e6ebff; }
+    body { font: 16px "Microsoft YaHei", sans-serif; touch-action: none; overscroll-behavior: none; }
+    canvas { display: block; outline: 0; image-rendering: pixelated; touch-action:none; -webkit-touch-callout:none; }
+    body { overscroll-behavior:none; user-select:none; -webkit-user-select:none; }
+    #loading { position: fixed; z-index: 1; inset: 0; display: grid; place-content: center; justify-items: center;
+      text-align: center; background: radial-gradient(ellipse, #302336, #090912 70%); }
+    #loading::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: url("assets/interfaces/arcs1.png") center / 512px auto repeat;
+      image-rendering: pixelated; mix-blend-mode: screen; opacity: .55; }
+    #mark { position: relative; width: min(74vw, 46vh, 384px); aspect-ratio: 122 / 92;
+      image-rendering: pixelated; background: url("assets/hd/interfaces/banners.png") no-repeat 0 0 / 209.836% auto; }
+    h1 { margin: 1rem 0 1.5rem; font: bold clamp(18px, 3vh, 24px) serif; letter-spacing: .22em; padding-left: .22em; }
+    #bar { width:min(80vw,420px); height:12px; background:#100e1b; border:2px solid #755a48;
+      box-shadow:0 2px #070510,inset 0 0 0 2px #090912; overflow:hidden; }
+    #fill { height:100%; width:0; background:linear-gradient(#ffedb3 0 15%, #ffbb59 15% 72%, #dc713e 72%); transition:width 120ms linear; }
+    .busy #fill { width:30%; animation:range 1.6s ease-in-out infinite alternate; }
+    @keyframes range { from { transform:translateX(-100%); } to { transform:translateX(333%); } }
+    @media (prefers-reduced-motion:reduce) { .busy #fill { animation:none; } #fill { transition:none; } }
+    p { color:#ffe4ad; font:clamp(12px,3.8vw,14px)/1.5 system-ui; font-variant-numeric:tabular-nums; margin:12px 10px 5px; max-width:90vw; }
+    small { font-size:12px; line-height:1.6; max-width:80vw; color:#bdb6ca; }
+    button { font:inherit; cursor:pointer; padding:.5em 1.5em; background:#322642; color:white; border:2px solid #9984b4; }
+
+    @media (max-height: 490px) {
+      #loading #mark { width:min(34vh,40vw); }
+      #loading h1 { display:none; }
+      #loading p { margin:5px 0 2px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" aria-label="枪火像素地牢" oncontextmenu="return false"></canvas>
+  <div id="loading">
+    <div id="mark"></div>
+    <h1>枪火像素地牢</h1>
+    <div id="bar" class="busy" role="progressbar" aria-label="游戏加载进度" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+    <p role="status">正在加载游戏引擎…</p>
+    <small>游戏内容较为丰富，请耐心等待</small>
+    <button hidden onclick="location.reload()">重新加载</button>
+  </div>
+  <script>
+    const overlay = document.getElementById('loading');
+    const bar = document.getElementById('bar');
+    const fill = document.getElementById('fill');
+    const label = overlay.querySelector('p');
+    const retry = overlay.querySelector('button');
+    // A stalled request or a suspended first paint must not leave the title
+    // overlay up forever. Only count foreground time without new progress.
+    const recoveryKey = 'gunfire.boot.low';
+    let recoveryMode = false, bootTimer, starting = true;
+    try { recoveryMode = sessionStorage.getItem(recoveryKey) === '1'; } catch (_) {}
+    function watchBoot() {
+      clearTimeout(bootTimer);
+      if (!starting || document.hidden || window.gameHidden) return;
+      bootTimer = setTimeout(() => {
+        if (!starting || document.hidden || window.gameHidden) return;
+        if (!recoveryMode && !window.lowQuality) {
+          try {
+            sessionStorage.setItem(recoveryKey, '1');
+            if (sessionStorage.getItem(recoveryKey) === '1') {
+              label.textContent = '加载超时，正在切换至低内存模式…';
+              location.reload();
+              return;
+            }
+          } catch (_) {}
+        }
+        fail('加载超时，请检查网络后重新加载。');
+      }, 30000);
+    }
+    watchBoot();
+    function fail(reason) {
+      if (!overlay.isConnected || !retry.hidden) return;
+      starting = false;
+      clearTimeout(bootTimer);
+      label.textContent = reason;
+      bar.hidden = overlay.querySelector('small').hidden = true;
+      retry.hidden = false;
+    }
+    function progressStage(text) {
+      if (!retry.hidden || label.textContent === text) return;
+      watchBoot();
+      bar.className = 'busy';
+      bar.removeAttribute('aria-valuenow');
+      fill.style.width = '';
+      label.textContent = text;
+    }
+    let lastCount = '';
+    function loadingProgress(done, total, stage = '正在加载游戏资源') {
+      if (!retry.hidden || !overlay.isConnected) return;
+      if (!total) return progressStage('正在准备游戏资源…');
+      const key = stage + done + '/' + total;
+      if (key === lastCount) return;
+      lastCount = key;
+      watchBoot();
+      const percent = (100 * done / total).toFixed(3);
+      bar.className = '';
+      bar.setAttribute('aria-valuenow', percent);
+      fill.style.width = percent + '%';
+      label.textContent = done === total ? '100.000%  ·  正在进入游戏…' :
+        stage + '  ' + percent + '%  ·  ' + done + ' / ' + total;
+    }
+    function gameExit() {
+      document.body.append(overlay);
+      fail('游戏已退出，可以关闭此页。');
+    }
+    function gameReady() {
+      starting = false;
+      clearTimeout(bootTimer);
+      if (recoveryMode) {
+        try { sessionStorage.removeItem(recoveryKey); } catch (_) {}
+      }
+      overlay.remove();
+      if (!window.androidTap) document.getElementById('canvas').focus();
+    }
+    window.addEventListener('error', () => fail('游戏启动失败，请重新加载。'));
+    window.addEventListener('unhandledrejection', () => fail('无法初始化游戏，请检查浏览器存储和网络连接。'));
+  </script>
+  <script src="host.js"></script>
+  <script src="legal.js"></script>
+  <script src="lighting.js"></script>
+  <script>
+    // Load only after the first paint. Keep the host load event independent of TeaVM.
+    const scripts = ['app.js'];
+    function afterPaint(action) {
+      let pending = true;
+      const run = () => {
+        if (!pending || !starting) return;
+        pending = false;
+        action();
+      };
+      // Some WebViews delay animation frames until the first canvas update.
+      setTimeout(run, 350);
+      requestAnimationFrame(() => setTimeout(run, 0));
+    }
+    function loadPart(index, attempt = 0) {
+      if (!starting) return;
+      if (index === scripts.length) {
+        if (typeof main !== 'function') return fail('游戏引擎加载失败，请重新加载。');
+        progressStage('正在初始化游戏…');
+        afterPaint(() => main([]));
+        return;
+      }
+      const part = document.createElement('script');
+      part.src = scripts[index];
+      part.onload = () => {
+        if (scripts.length > 1 && index+1 < scripts.length)
+          loadingProgress(index+1,scripts.length,'正在加载游戏引擎');
+        setTimeout(() => loadPart(index+1), 0);
+      };
+      part.onerror = () => {
+        part.remove();
+        if (attempt < 1) setTimeout(() => loadPart(index, attempt + 1), 300);
+        else fail('游戏脚本加载失败，请重新加载。');
+      };
+      document.body.appendChild(part);
+    }
+    afterPaint(() => loadPart(0));
+  </script>
+</body>
+</html>
