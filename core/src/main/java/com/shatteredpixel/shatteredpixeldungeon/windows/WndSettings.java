@@ -185,6 +185,17 @@ public class WndSettings extends WndTabbed {
 		};
 		add( langsTab );
 
+		if (Game.platform.hasLegalNotices()) {
+			String label = Messages.lang() == Languages.CHI_SMPL ? "原作者与开源许可"
+					: Messages.lang() == Languages.CHI_TRAD ? "原作者與開源授權" : "Credits & License";
+			RedButton notices = new RedButton(label, 8) {
+				@Override protected void onClick() { Game.platform.showLegalNotices(); }
+			};
+			add(notices);
+			notices.setRect(0, (float)Math.ceil(height) + 2, width, BTN_HEIGHT);
+			height = notices.bottom();
+		}
+
 		resize(width, (int)Math.ceil(height));
 
 		layoutTabs();

@@ -130,7 +130,9 @@ notice = ('枪火像素地牢 - modified '+str(date.today())+'\n'
           'ReARranged Pixel Dungeon (Hoto-Mocha), upstream revision '+rev+'\n'
           'https://github.com/Hoto-Mocha/Re-ARranged-Pixel-Dungeon\n'
           'Changes include the WebGL/TeaVM backend, browser saves, updated presentation, HD artwork and lighting.\n'
-          'The corresponding game source and build scripts are packaged separately as Gunfire-Source.zip.\n'
+          '2026-12-22: Restored creator credits, GPL notices and source access in Settings. Includes optional rewarded video support.\n'
+          'Source, artwork and build scripts (GPLv3): https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/tree/h5-20261222-gpl\n'
+          'Previous TapTap release 916586: https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/tree/taptap-916586\n'
           'The game is distributed under the GNU GPL v3. See LICENSE.txt. No warranty.\n'
           'Browser build uses TeaVM, libGDX, gdx-teavm, FreeType and Howler.js.\n'
           'Browser platform code adapted from the local Magic Ling Pixel Dungeon web module.\n\n')
@@ -173,6 +175,12 @@ bundle = build/'Gunfire-Web.zip'
 with archive(bundle) as out:
     out.writestr('LICENSE.txt',license_text)
     out.writestr('NOTICE.txt',notice.encode()+readme)
+    credits = Path('CREDITS.txt').read_text(encoding='utf8')
+    out.writestr('CREDITS.txt',credits)
+    legal = Path('web/src/main/resources/webapp/legal.js').read_text(encoding='utf8')
+    assert legal.count('/* LEGAL_DATA */ {}') == 1
+    license_data = dict(credits=credits, license=license_text.decode('utf8'), notice=notice)
+    out.writestr('legal.js',legal.replace('/* LEGAL_DATA */ {}',json.dumps(license_data,ensure_ascii=False)))
     out.write(graphics_script(),'scripts/gdx.wasm.js')
     parts=split_engine()
     scripts=['engine/'+part.name for part in parts]
@@ -235,11 +243,13 @@ with zipfile.ZipFile(bundle) as check:
         assert all(name.startswith('game/') for name in packaged.namelist())
     print('TapTap bundle',taptap.stat().st_size,'bytes',flush=True)
 
-# Keep the original notices in the distribution source without changing the working tree.
+# Include editable sources and preserve upstream copyright notices.
 source=build/'Gunfire-Source.zip'
 roots=['gradle/wrapper','web/src','web/debug','web/tests','core/src','services/src','SPD-classes/src','h5/src','desktop/src/main/assets/fonts']
 files=[Path(p) for p in ['gradle.properties','gradlew','gradlew.bat','settings.gradle','build.gradle',
     'web/preview.py','web/preview_ads.py','web/verify-pixmaps.cjs','web/package_web.py','web/README.md']]+[Path(mod,'build.gradle') for mod in ['web','core','services','SPD-classes','h5']]
+roots += ['h5/art/sources']
+files += [Path('CREDITS.txt'),Path('upstream/AboutScene.java.txt'),Path('upstream/Languages.java.txt')]
 for directory in roots:
     files.extend(p for p in Path(directory).rglob('*') if p.is_file())
 headers={}

@@ -18,7 +18,9 @@ web/build/dist/webapp 为开发版，使用未压缩的 JS 和原版 OGG。打�
 
 ## 验收
 
-普通浏览器和 TapTap 宿主分别检查首次选角、移动拾取、背景音乐、切后台恢复、旋转、刷新续玩。宿主自测需要开发者中心的 H5 游戏和上传后的入口。当前未接入登录、云存档或付费。广告位默认留空。
+从主界面或游戏内进入「设置 → 原作者与开源许可」，检查署名、GPLv3 全文及对应源码地址。文字随包离线提供。构建请使用完整源码目录，保留 CREDITS.txt、upstream 与 h5/art/sources。
+
+普通浏览器和 TapTap 宿主分别检查首次选角、移动拾取、背景音乐、切后台恢复、旋转、刷新续玩。宿主自测需要开发者中心的 H5 游戏和上传后的入口。当前未接入登录、云存档或付费。
 
 ## 激励视频
 
@@ -26,7 +28,16 @@ web/build/dist/webapp 为开发版，使用未压缩的 JS 和原版 OGG。打�
 
 首层依次显示「领取新手稀有武器」和「领取新手稀有衣服」。衣服领取后，生命低于一半时解锁一次「领取治疗药水」，禁疗挑战除外。宝箱翻倍排除钥匙、神器、唯一物品和开箱附赠掉落。原有复活方式优先，激励复活每局最多一次，恢复一半生命。每日挑战和回放禁用全部激励。
 
-普通网页包始终不配置广告。TapTap 包仅在打包时读取 `GUNFIRE_TAPTAP_REWARDED_AD_UNIT_ID`。保持空值时，游戏隐藏广告入口且不调用广告接口。开通后需使用本游戏自己的广告位 ID 重新运行 `python web/package_web.py`，并在 TapTap 测试宿主验证真实回调。
+普通网页包始终不配置广告。TapTap 包仅在打包时读取 `GUNFIRE_TAPTAP_REWARDED_AD_UNIT_ID`。空值或宿主不支持激励视频时隐藏入口。首次进入游戏等待 60 秒。玩家确认观看后才请求视频，仅在宿主回调 `isEnded === true` 时发放奖励。
+
+发布广告版时，在完成 webBuild 后从项目根目录运行以下 PowerShell 命令。使用开发者自测码验证首层领取、提前关闭、完整播放和返回游戏。
+
+```powershell
+$ad = (taptap-cli game-service ad-config get --dev-id 226469 --app-id 1181732 | ConvertFrom-Json).data.result
+if ($ad.app_id -ne 1181732 -or $ad.status -ne 'active' -or $ad.screen_orientation -ne 1 -or !$ad.selected_space_id) { throw '请检查本游戏的竖屏广告位' }
+$env:GUNFIRE_TAPTAP_REWARDED_AD_UNIT_ID = $ad.selected_space_id
+try { python web/package_web.py } finally { Remove-Item Env:GUNFIRE_TAPTAP_REWARDED_AD_UNIT_ID }
+```
 
 TapTap Android TBS 使用 Binaryen 的 wasm2js 为 libGDX 图像处理生成兼容实现。也可用 WASM2JS 环境变量指定 wasm2js 可执行文件。其他宿主保留原来的 WebAssembly 实现。引擎按已加载的脚本数显示进度，资源按已交付给 libGDX 的文件数显示进度。仅在无法计数的阶段使用往返动画。
 

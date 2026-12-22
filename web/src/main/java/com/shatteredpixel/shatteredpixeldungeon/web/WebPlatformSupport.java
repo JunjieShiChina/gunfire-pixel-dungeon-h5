@@ -29,6 +29,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class WebPlatformSupport extends PlatformSupport implements TextureCache.TextureProvider, Messages.DictionaryProvider {
+
+    @Override public boolean hasLegalNotices() { return true; }
+    @Override public void showLegalNotices() { openNotices(); }
+    @JSBody(script="window.openGunfireNotices();")
+    private static native void openNotices();
     @JSBody(params="data", script="return JSON.parse(new TextDecoder().decode(data));")
     private static native JSObject parseText(Int8Array data);
     @JSBody(params={"dict","key"}, script="return Object.prototype.hasOwnProperty.call(dict,key) ? dict[key] : null;")

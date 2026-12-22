@@ -5,10 +5,10 @@ const vm = require("node:vm");
 const source = fs.readFileSync(__dirname + "/../src/main/resources/webapp/rewarded-ads.js", "utf8");
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-function setup(id = "sandbox", firstLaunch = false) {
+function setup(id = "sandbox", storage = {getItem:()=>"yes"}) {
     const videos = [], results = [];
-    let timeout;
-    const window = {localStorage:{getItem:()=>firstLaunch ? null : "yes"}, tap: {createRewardedVideoAd({adUnitId,orientation}) {
+    let timeout, delay;
+    const window = {localStorage:storage, tap: {createRewardedVideoAd({adUnitId,orientation}) {
         assert.equal(adUnitId, id);
         assert.equal(orientation, "portrait");
         const video = {
@@ -21,22 +21,55 @@ function setup(id = "sandbox", firstLaunch = false) {
     }}};
     vm.runInNewContext(source, {
         window, document:{currentScript:{dataset:{adUnitId:id}}},
-        setTimeout(fn) { timeout = fn; return 1; },
+        setTimeout(fn, ms) { timeout = fn; delay = ms; return 1; },
         clearTimeout() { timeout = undefined; }
     });
     const api = window.gunfireRewarded;
     api?.gameReady();
-    return {api, videos, results, window, show:()=>api.show(result => results.push(result)), expire:()=>timeout()};
+    return {api, videos, results, window, show:()=>api.show(result => results.push(result)), expire:()=>timeout(), delay:()=>delay};
 }
 
 test("first minute is free of video requests and eligibility persists across reloads", () => {
-    const t = setup("sandbox", true);
+    const saved = new Map();
+    const storage = {getItem:k=>saved.get(k), setItem:(k,v)=>saved.set(k,v)};
+    const t = setup("sandbox", storage);
+    assert.equal(t.delay(), 60000);
     assert.equal(t.api.available(),false);
     t.show();
     assert.equal(t.videos.length,0);
     t.expire();
     assert.equal(t.api.available(),true);
-    assert.equal(setup().api.available(),true);
+    assert.equal(setup("sandbox", storage).api.available(),true);
+});
+test("blocked storage and late SDK initialization never skip the grace period", () => {
+    const deny = () => { throw Error("storage disabled"); };
+    const t = setup("sandbox", {getItem:deny,setItem:deny});
+    const tap = t.window.tap;
+    delete t.window.tap;
+    assert.equal(t.api.available(),false);
+    t.expire();
+    assert.equal(t.api.available(),false);
+    t.window.tap = tap;
+    assert.equal(t.api.available(),true);
+    assert.equal(t.videos.length,0);
+});
+test("a reloaded video can reward once, and a new request ignores the old callback", async () => {
+    const t = setup();
+    t.show();
+    const ad = t.videos[0];
+    let attempts = 0;
+    ad.show = async () => { if (++attempts === 1) throw Error("cold"); };
+    ad.load = async () => {};
+    await tick();
+    assert.equal(attempts,2);
+    const firstClose = ad.close;
+    firstClose({isEnded:true});
+    t.show();
+    await tick();
+    firstClose({isEnded:true});
+    ad.close({isEnded:false});
+    assert.equal(t.videos.length,1);
+    assert.deepEqual(t.results,["completed","closed"]);
 });
 test("empty ID and missing SDK cannot start ads", () => {
     const idle = setup("");

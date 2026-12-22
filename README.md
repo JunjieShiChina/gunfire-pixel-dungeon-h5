@@ -8,6 +8,9 @@
 
 ## 版本与获取
 
+- [TapTap 930486 修复版源码 ZIP](https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/archive/refs/tags/h5-20261222-gpl.zip) · [查看固定版本](https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/tree/h5-20261222-gpl)
+- 2026-12-22 在设置中恢复原作者、贡献者、GPLv3 全文和源码获取说明。930486 上传包 SHA-256 为 `39a18cf40f8c6148ab4f5168578c7444f2ec628f7636c6038243a60adb5858c4`。广告构建参数与 916586 相同。
+
 - [TapTap 916586 源码 ZIP](https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/archive/refs/tags/taptap-916586.zip) · [查看固定版本](https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/tree/taptap-916586)
 - 2026-12-21 的移植版加入 TeaVM/WebGL、触控适配、浏览器存档、高清图集、动态光影和可选激励视频。包含源码、构建脚本、资源以及 h5/art/sources 中的可编辑 Aseprite 源文件。2026-12-22 整理公开说明、署名与上游记录。
 - 916586 上传包 SHA-256 为 `269a6264e2e1712ff8980b3d02717e488a26c74b310e3289f0b42e5c73da5aa1`。由同期保留的源码包（SHA-256 为 `51c8e1cce046d4a4b86a57e12389f4f4b8fdeabbb6e08252b77f773bbcf43c03`）复建，打包日期、编译器生成的符号和顺序可能不同，构建不保证逐字节一致。
@@ -25,3 +28,4 @@ python web/preview.py web/build/preview 8792
 ```
 
 普通浏览器默认关闭广告。916586 的 TapTap 包在打包前使用环境变量 `GUNFIRE_TAPTAP_REWARDED_AD_UNIT_ID`，线上配置为 `1065042`。独立发行请留空或使用自己的广告位。复建无需账号、令牌、存档或 Git 历史。开发自测请使用本机模拟模式。
+

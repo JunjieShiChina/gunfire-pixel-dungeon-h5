@@ -32,6 +32,9 @@ import com.watabou.noosa.Game;
 import java.util.HashMap;
 
 public abstract class PlatformSupport {
+
+	public boolean hasLegalNotices() { return false; }
+	public void showLegalNotices() {}
 	
 	public abstract void updateDisplaySize();
 

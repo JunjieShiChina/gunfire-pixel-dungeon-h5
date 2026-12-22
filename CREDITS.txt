@@ -19,7 +19,8 @@ Copyright (C) 2014–2025 Evan Debenham
 音乐 — Kristjan Haaristo、Cube Code
 Pixel Dungeon GDX — Edu García
 Shattered GDX 协助 — Kevin MacMartin
-翻译与校对 — 两个项目的 Transifex 社区及各语言贡献者。完整上游名单见 upstream/Languages.java.txt。
+简体中文 — Bindweed、Eygy6556、fadedwater、nupnuts、wangsenxing
+翻译与校对 — 感谢两个项目的 Transifex 社区及各语言贡献者。上游名单见源码 upstream/Languages.java.txt。
 浏览器适配参考魔绫地牢 Web 模块。使用 libGDX、TeaVM、gdx-teavm、FreeType、Howler.js 等组件。
 
 Freesound 音效 · Creative Commons Attribution
