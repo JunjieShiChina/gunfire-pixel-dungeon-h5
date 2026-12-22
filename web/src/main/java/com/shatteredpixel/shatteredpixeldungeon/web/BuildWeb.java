@@ -129,7 +129,7 @@ public class BuildWeb {
 				if (next.equals(source)) throw new IllegalStateException("WebWindow size hook missing: " + axis);
 				source = next;
 			}
-			for (String name : new String[]{"lighting.js", "host.js", "rewarded-ads.js", "app-icon.png"}) {
+			for (String name : new String[]{"lighting.js", "host.js", "legal.js", "rewarded-ads.js", "app-icon.png"}) {
 				Files.copy(new File("web/src/main/resources/webapp", name).toPath(),
 					appJs.toPath().resolveSibling(name), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 			}

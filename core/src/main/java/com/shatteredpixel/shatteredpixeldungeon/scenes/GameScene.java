@@ -22,7 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
 import com.shatteredpixel.shatteredpixeldungeon.services.RewardedAds;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndRewardedChoice;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -698,9 +697,7 @@ public class GameScene extends PixelScene {
 		if (Dungeon.hero.rewardedRevivePending()) {
 			Hero hero = Dungeon.hero;
 			Game.runOnRenderThread(() -> RewardedAds.offerRevival(hero));
-		} else if (Dungeon.hero.isAlive()) {
-			refreshStarterRewardButton();
-		} else {
+		} else if (!Dungeon.hero.isAlive()) {
 			//check if hero has an unblessed ankh
 			Ankh ankh = null;
 			for (Ankh i : Dungeon.hero.belongings.getAllItems(Ankh.class)){
@@ -717,41 +714,6 @@ public class GameScene extends PixelScene {
 
 	}
 	
-	private StyledButton starterRewardButton;
-	private float rewardCheckDelay;
-
-	private void refreshStarterRewardButton() {
-		if (starterRewardButton != null) {
-			remove(starterRewardButton);
-			starterRewardButton.destroy();
-			starterRewardButton = null;
-		}
-		Hero hero = Dungeon.hero;
-		if (hero == null) return;
-		RewardedAds.checkStarterHealing(hero);
-		RewardedAds.StarterReward offer = RewardedAds.starterReward(hero);
-		if (offer == null) return;
-		float top = SPDSettings.interfaceSize() == 0 ? 28 : 3;
-		starterRewardButton = new StyledButton(Chrome.Type.GREY_BUTTON_TR,
-				Messages.get(WndRewardedChoice.class, offer.messageKey), 7) {
-			@Override
-			protected void onClick() {
-				if (!hero.ready || !hero.isAlive() || Dungeon.hero != hero) return;
-				if (RewardedAds.starterReward(hero) != offer) return;
-				GameScene.show(new WndRewardedChoice(Icons.GOLD.get(), "starter", () -> {
-					if (RewardedAds.grantStarter(hero, offer) && scene != null) {
-						scene.refreshStarterRewardButton();
-					}
-				}, () -> {}, Messages.get(WndRewardedChoice.class, offer.messageKey)));
-			}
-		};
-		starterRewardButton.camera = uiCamera;
-		starterRewardButton.textColor(Window.TITLE_COLOR);
-		float width = starterRewardButton.reqWidth() + 10;
-		starterRewardButton.setRect((uiCamera.width - width) / 2, top, width, 22);
-		add(starterRewardButton);
-	}
-
 	public void destroy() {
 		
 		//tell the actor thread to finish, then wait for it to complete any actions it may be doing.
@@ -842,12 +804,6 @@ public class GameScene extends PixelScene {
 
 		super.update();
 
-		// Host availability can change while a run is already in progress.
-		if ((rewardCheckDelay -= Game.elapsed) <= 0) {
-			rewardCheckDelay = 1f;
-			if ((starterRewardButton != null) != (RewardedAds.starterReward(Dungeon.hero) != null))
-				refreshStarterRewardButton();
-		}
 		if (notifyDelay > 0) notifyDelay -= Game.elapsed;
 
 		if (!Emitter.freezeEmitters) {

@@ -8,6 +8,9 @@
 
 ## 版本与获取
 
+- [TapTap 930591 源码 ZIP](https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/archive/refs/tags/h5-20261222-revival.zip) · [查看固定版本](https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/tree/h5-20261222-revival)
+- 2026-12-22 只保留普通对局角色超过 10 级死亡后的可选激励复活，每局最多一次。保留开源许可和署名。930591 上传包 SHA-256 为 `c9fe995d6c39cd19585547a07f76e05f9bef67ea77c00eb91c850397215e2281`。广告构建参数与 916586 相同。
+
 - [TapTap 930486 修复版源码 ZIP](https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/archive/refs/tags/h5-20261222-gpl.zip) · [查看固定版本](https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/tree/h5-20261222-gpl)
 - 2026-12-22 在设置中恢复原作者、贡献者、GPLv3 全文和源码获取说明。930486 上传包 SHA-256 为 `39a18cf40f8c6148ab4f5168578c7444f2ec628f7636c6038243a60adb5858c4`。广告构建参数与 916586 相同。
 
@@ -28,4 +31,5 @@ python web/preview.py web/build/preview 8792
 ```
 
 普通浏览器默认关闭广告。916586 的 TapTap 包在打包前使用环境变量 `GUNFIRE_TAPTAP_REWARDED_AD_UNIT_ID`，线上配置为 `1065042`。独立发行请留空或使用自己的广告位。复建无需账号、令牌、存档或 Git 历史。开发自测请使用本机模拟模式。
+
 

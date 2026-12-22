@@ -19,21 +19,16 @@ public class WndRewardedChoice extends Window {
     private boolean waiting;
     private boolean settled;
 
-    public WndRewardedChoice(Image icon, String offer, Runnable reward, Runnable decline) {
-        this(icon, offer, reward, decline, null);
-    }
-
-    public WndRewardedChoice(Image icon, String offer, Runnable reward, Runnable decline, String starterLabel) {
+    public WndRewardedChoice(Image icon, Runnable reward, Runnable decline) {
         this.reward = reward;
         this.decline = decline;
         int width = PixelScene.landscape() ? 144 : 120;
 
-        IconTitle title = new IconTitle(icon, Messages.get(this, offer + "_title"));
+        IconTitle title = new IconTitle(icon, Messages.get(this, "revive_title"));
         title.setRect(0, 0, width, 0);
         add(title);
 
-        String explanation = starterLabel == null ? Messages.get(this, offer + "_body")
-                : Messages.get(this, "starter_body", starterLabel);
+        String explanation = Messages.get(this, "revive_body");
         RenderedTextBlock body = PixelScene.renderTextBlock(explanation, 7);
         body.maxWidth(width);
         body.setPos(0, title.bottom() + 4);
@@ -45,7 +40,7 @@ public class WndRewardedChoice extends Window {
         status.hardlight(0xD9BD86);
         add(status);
 
-        watch = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, offer + "_watch")) {
+        watch = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "revive_watch")) {
             @Override
             protected void onClick() {
                 startAd();
@@ -55,7 +50,7 @@ public class WndRewardedChoice extends Window {
         watch.setRect(0, status.top() + 22, width, 22);
         add(watch);
 
-        skip = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, offer + "_skip")) {
+        skip = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "revive_skip")) {
             @Override
             protected void onClick() {
                 onBackPressed();

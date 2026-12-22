@@ -2,7 +2,7 @@
     "use strict";
     // The packager embeds the texts so this screen also works offline, without a web redirect.
     const data = /* LEGAL_DATA */ {};
-    const source = "https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/tree/h5-20261222-gpl";
+    const source = "https://github.com/JunjieShiChina/gunfire-pixel-dungeon-h5/tree/h5-20261222-revival";
     window.openGunfireNotices = () => {
         if (document.getElementById("gunfire-legal")) return;
         const canvas = document.getElementById("canvas");

@@ -21,7 +21,6 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
-import com.shatteredpixel.shatteredpixeldungeon.services.RewardedAds;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -88,14 +87,6 @@ public class Heap implements Bundlable {
 	public LinkedList<Item> items = new LinkedList<>();
 	
 	public void open( Hero hero ) {
-		ArrayList<Item> rewardable = null;
-		if ((type == Type.CHEST || type == Type.LOCKED_CHEST || type == Type.CRYSTAL_CHEST)
-				&& RewardedAds.availableForRun()) {
-			rewardable = new ArrayList<>();
-			for (Item item : items) {
-				if (RewardedAds.eligibleChestItem(item)) rewardable.add(item);
-			}
-		}
 		switch (type) {
 		case TOMB:
 			Wraith.spawnAround( hero.pos );
@@ -127,7 +118,6 @@ public class Heap implements Bundlable {
 		}
 		sprite.link();
 		sprite.drop();
-		if (rewardable != null) RewardedAds.offerChest(hero, this, rewardable);
 	}
 	
 	public Heap setHauntedIfCursed(){

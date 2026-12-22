@@ -392,18 +392,10 @@ public class Hero extends Char {
 	private static final String NECKLACE_BUFF = "necklaceBuff";
 	private static final String JUST_MOVED	= "justMoved";
 
-	private static final String REWARDED_STARTER_CLAIMED = "rewardedStarterClaimed";
-	private static final String REWARDED_STARTER_ARMOR_CLAIMED = "rewardedStarterArmorClaimed";
-	private static final String REWARDED_STARTER_HEALING_UNLOCKED = "rewardedStarterHealingUnlocked";
-	private static final String REWARDED_STARTER_HEALING_CLAIMED = "rewardedStarterHealingClaimed";
 	private static final String REWARDED_REVIVE_USED = "rewardedReviveUsed";
 	private static final String REWARDED_REVIVE_PENDING = "rewardedRevivePending";
 	private static final String REWARDED_DEATH_CAUSE = "rewardedDeathCause";
 
-	public boolean rewardedStarterClaimed;
-	public boolean rewardedStarterArmorClaimed;
-	public volatile boolean rewardedStarterHealingUnlocked;
-	public boolean rewardedStarterHealingClaimed;
 	private boolean rewardedReviveUsed;
 	private volatile boolean rewardedRevivePending;
 	private Object rewardedDeathCause;
@@ -412,10 +404,6 @@ public class Hero extends Char {
 	public void storeInBundle( Bundle bundle ) {
 
 		super.storeInBundle( bundle );
-		bundle.put(REWARDED_STARTER_CLAIMED, rewardedStarterClaimed);
-		bundle.put(REWARDED_STARTER_ARMOR_CLAIMED, rewardedStarterArmorClaimed);
-		bundle.put(REWARDED_STARTER_HEALING_UNLOCKED, rewardedStarterHealingUnlocked);
-		bundle.put(REWARDED_STARTER_HEALING_CLAIMED, rewardedStarterHealingClaimed);
 		bundle.put(REWARDED_REVIVE_USED, rewardedReviveUsed);
 		bundle.put(REWARDED_REVIVE_PENDING, rewardedRevivePending);
 		if (rewardedDeathCause != null) {
@@ -461,10 +449,6 @@ public class Hero extends Char {
 		}
 
 		super.restoreFromBundle( bundle );
-		rewardedStarterClaimed = bundle.getBoolean(REWARDED_STARTER_CLAIMED);
-		rewardedStarterArmorClaimed = bundle.getBoolean(REWARDED_STARTER_ARMOR_CLAIMED);
-		rewardedStarterHealingUnlocked = bundle.getBoolean(REWARDED_STARTER_HEALING_UNLOCKED);
-		rewardedStarterHealingClaimed = bundle.getBoolean(REWARDED_STARTER_HEALING_CLAIMED);
 		rewardedReviveUsed = bundle.getBoolean(REWARDED_REVIVE_USED);
 		rewardedRevivePending = bundle.getBoolean(REWARDED_REVIVE_PENDING);
 		rewardedDeathCause = bundle.getClass(REWARDED_DEATH_CAUSE);
@@ -2515,9 +2499,7 @@ public class Hero extends Char {
 
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();
-		int hpBeforeDamage = HP;
 		super.damage( dmg, src );
-		if (HP < hpBeforeDamage && rewardedStarterArmorClaimed) RewardedAds.checkStarterHealing(this);
 		int postHP = HP + shielding();
 		if (src instanceof Hunger) postHP -= shielding();
 		int effectiveDamage = preHP - postHP;
@@ -3172,7 +3154,7 @@ public class Hero extends Char {
 			return;
 		}
 		
-		if (!rewardedReviveUsed && Game.scene() instanceof GameScene && RewardedAds.availableForRun()) {
+		if (Game.scene() instanceof GameScene && RewardedAds.canOfferRevival(this)) {
 			HP = 0;
 			rewardedDeathCause = cause;
 			rewardedRevivePending = true;
@@ -3184,6 +3166,10 @@ public class Hero extends Char {
 		Actor.fixTime();
 		super.die( cause );
 		reallyDie( cause );
+	}
+
+	public boolean hasUsedRewardedRevival() {
+		return rewardedReviveUsed;
 	}
 
 	public boolean rewardedRevivePending() {
